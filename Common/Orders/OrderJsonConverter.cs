@@ -183,10 +183,10 @@ namespace QuantConnect.Orders
 
             DeserializeContingency(jObject, order);
 
-            var timeInForce = jObject["Properties"]?["TimeInForce"] ?? jObject["TimeInForce"] ?? jObject["Duration"];
+            var timeInForce = (jObject["Properties"] as JObject)?["TimeInForce"] ?? jObject["TimeInForce"] ?? jObject["Duration"];
             if (timeInForce == null)
             {
-                timeInForce = jObject["properties"]?["timeInForce"] ?? jObject["timeInForce"] ?? jObject["duration"];
+                timeInForce = (jObject["properties"] as JObject)?["timeInForce"] ?? jObject["timeInForce"] ?? jObject["duration"];
             }
             order.Properties.TimeInForce = (timeInForce != null)
                 ? CreateTimeInForce(timeInForce, jObject)
