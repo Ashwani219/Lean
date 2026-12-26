@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using QuantConnect.Orders;
 using QuantConnect.Orders.TimeInForces;
@@ -757,6 +758,31 @@ namespace QuantConnect.Tests.Common.Orders
 
             Assert.IsTrue(json.Contains("Tag"));
             Assert.IsTrue(json.Contains("This is a Tag"));
+        }
+
+        [TestCase("Properties", "Duration")]
+        [TestCase("properties", "duration")]
+        public void DeserializesLegacyDurationWhenPropertiesIsNull(string propertiesName, string durationName)
+        {
+            var json = JObject.Parse(@"{
+                'Type': 0,
+                'Id': 1,
+                'ContingentId': 0,
+                'BrokerId': ['1'],
+                'Symbol': {'Value': 'SPY', 'ID': 'SPY R735QTJ8XC9X'},
+                'Price': 100.0,
+                'Time': '2017-01-03T14:40:00Z',
+                'Quantity': 10.0,
+                'Status': 3,
+                'Direction': 0
+            }");
+            json[propertiesName] = JValue.CreateNull();
+            json[durationName] = 1;
+
+            var order = OrderJsonConverter.CreateOrderFromJObject(json);
+
+            Assert.IsInstanceOf<MarketOrder>(order);
+            Assert.IsInstanceOf<DayTimeInForce>(order.TimeInForce);
         }
 
         [Test]
